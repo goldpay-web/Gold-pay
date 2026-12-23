@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gold Pay — Partner Onboarding</title>
+  <style>
+    :root {
+      --bg: #05070e;
+      --surface: rgba(14, 21, 38, 0.80);
+      --border: rgba(34, 211, 238, 0.24);
+      --text: #f3f7ff;
+      --muted: #93a4c3;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --gold: #f5c451;
+      --gold-deep: #d4941f;
+      --tg: #26a5e4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    .step-window {
+      display: none; width: 100%; height: 100dvh; padding: 18px 16px 22px;
+      flex-direction: column; justify-content: space-between; position: relative;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.20), transparent 48%),
+        radial-gradient(circle at 90% 15%, rgba(245, 196, 81, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.16), transparent 50%),
+        var(--bg);
+    }
+    .step-window.is-active { display: flex; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; letter-spacing: 0.4px; }
+    .right-controls { display: flex; align-items: center; gap: 6px; }
+    .lang-toggle { display: inline-flex; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+    .lang-btn { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; }
+    .lang-btn.active { background: linear-gradient(135deg, var(--cyan), var(--emerald)); color: #031016; }
+    .stepper { display: flex; gap: 4px; align-items: center; }
+    .step-pill { border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--muted); border-radius: 999px; width: 22px; height: 22px; font-size: 10.5px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+    .step-pill.active { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #140d00; border-color: transparent; }
+    .hero-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+    .logo-ring { width: 92px; height: 92px; border-radius: 26px; display: grid; place-items: center; background: linear-gradient(145deg, rgba(34,211,238,0.16), rgba(245,196,81,0.14)); border: 1px solid rgba(245, 196, 81, 0.45); box-shadow: 0 18px 48px rgba(34, 211, 238, 0.18), 0 0 32px rgba(245, 196, 81, 0.14) inset; }
+    .title { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 900; background: linear-gradient(90deg, #ffffff, #d7f7ff, #f5c451); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 320px; line-height: 1.45; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--cyan); background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.35); width: fit-content; }
+    .country-box { width: 100%; max-width: 350px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    select, input[type="number"] { background: #0a1020; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; outline: none; }
+    select { flex: 1; }
+    .auto-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; margin: 10px 0; }
+    .connected-pill { display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; color: var(--emerald); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+    .auto-balance-wrap { text-align: center; }
+    .auto-balance-label { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
+    .auto-balance-val { font-size: 34px; font-weight: 900; margin-top: 3px; }
+    .nodes-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 4px 2px; }
+    .node-col { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; }
+    .node-box { width: 54px; height: 54px; border-radius: 15px; display: grid; place-items: center; background: #0b1326; border: 1.5px solid rgba(147, 164, 195, 0.35); transition: all 0.3s ease; }
+    .node-box.active { border-color: var(--gold); box-shadow: 0 0 20px rgba(245,196,81,0.45); transform: scale(1.06); }
+    .node-box.active-cyan { border-color: var(--cyan); box-shadow: 0 0 20px rgba(34,211,238,0.45); transform: scale(1.06); }
+    .node-box.active-green { border-color: var(--emerald); box-shadow: 0 0 20px rgba(16,185,129,0.45); transform: scale(1.06); }
+    .node-label { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .connector { flex: 1; height: 3px; background: rgba(147,164,195,0.25); border-radius: 99px; position: relative; overflow: hidden; margin-bottom: 20px; }
+    .connector-fill { position: absolute; inset: 0; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan), var(--emerald)); transition: width 0.55s ease; }
+    .flow-phase-box { text-align: center; }
+    .flow-phase-title { font-size: 17px; font-weight: 900; color: var(--gold); margin-bottom: 3px; }
+    .flow-phase-desc { font-size: 12px; color: var(--muted); }
+    .flow-dots { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 0; }
+    .flow-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(147,164,195,0.45); background: #0a1020; cursor: pointer; }
+    .flow-dot.active { border-color: var(--cyan); background: var(--gold); box-shadow: 0 0 12px rgba(34,211,238,0.8); transform: scale(1.2); }
+    .orbit-wrap { position: relative; width: 280px; height: 280px; margin: 6px auto; display: grid; place-items: center; }
+    .orbit-ring { position: absolute; inset: 22px; border-radius: 50%; border: 1.5px dashed rgba(34, 211, 238, 0.35); }
+    .orbit-center { width: 170px; text-align: center; z-index: 2; }
+    .orbit-num { font-size: 38px; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 6px; }
+    .orbit-title { font-size: 16px; font-weight: 900; color: var(--text); margin-bottom: 5px; }
+    .orbit-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .orbit-node { position: absolute; width: 48px; height: 48px; border-radius: 14px; background: #0b1326; border: 1.5px solid rgba(147, 164, 195, 0.35); display: grid; place-items: center; color: var(--muted); cursor: pointer; transition: all 0.25s ease; }
+    .orbit-node.active { border-color: var(--cyan); color: var(--cyan); background: linear-gradient(145deg, rgba(34,211,238,0.22), rgba(14,21,38,0.95)); box-shadow: 0 0 22px rgba(34,211,238,0.5); transform: scale(1.12); }
+    .pos-0 { top: 0; left: 50%; margin-left: -24px; } .pos-1 { top: 88px; right: 0; } .pos-2 { bottom: 18px; right: 34px; } .pos-3 { bottom: 18px; left: 34px; } .pos-4 { top: 88px; left: 0; }
+    .glow-circle-wrap { position: relative; width: 170px; height: 170px; display: grid; place-items: center; margin: 4px auto; }
+    .glow-outer { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(34, 211, 238, 0.55); box-shadow: 0 0 36px rgba(34, 211, 238, 0.35), 0 0 32px rgba(245, 196, 81, 0.18) inset; animation: spinGlow 9s linear infinite; }
+    .glow-outer::before { content: ''; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+    @keyframes spinGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .glow-inner { width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, rgba(34,211,238,0.28), rgba(14,21,38,0.95)); border: 1px solid rgba(245, 196, 81, 0.45); display: grid; place-items: center; }
+    .btn-primary, .btn-tg { width: 100%; max-width: 380px; margin: 0 auto; border: 0; border-radius: 999px; padding: 14px 20px; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-primary { color: #061018; background: linear-gradient(135deg, var(--gold) 0%, #ffe08a 45%, var(--cyan) 100%); box-shadow: 0 12px 30px rgba(34, 211, 238, 0.25); }
+    .btn-tg { padding: 15px 20px; color: #fff; background: linear-gradient(135deg, #26a5e4 0%, #0ea5e9 55%, #22d3ee 100%); box-shadow: 0 12px 32px rgba(38, 165, 228, 0.35); }
+    .faq-card { width: 100%; max-width: 380px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; text-align: left; cursor: pointer; }
+    .faq-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 15px; }
+    .faq-sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+    .faq-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .faq-card.open .faq-body { display: block; }
+    .routes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .route-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: left; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .route-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; background: linear-gradient(160deg, rgba(245,196,81,0.14), rgba(14,21,38,0.88)); }
+    .route-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .route-name { font-weight: 800; font-size: 13px; } .route-rate { color: var(--gold); font-weight: 900; font-size: 12.5px; } .route-meta { color: var(--muted); font-size: 11px; }
+    .sim-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .currency-row, .pills-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #140d00; border-color: transparent; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .big-earn { font-size: 30px; font-weight: 900; color: var(--emerald); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 9px 7px; }
+    .metric small { display: block; color: var(--muted); font-size: 10.5px; } .metric strong { font-size: 12.5px; }
+    .nav-footer { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .swipe-hint { text-align: center; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <section class="step-window is-active" data-step="0">
+    <div class="topbar">
+      <div class="brand"><svg width="24" height="24" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#0d172a" stroke="#f5c451" stroke-width="2"/><path d="M8 21l2-9 6 4 6-4 2 9H8z" fill="#f5c451"/></svg><span>Gold Pay</span></div>
+      <div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div>
+    </div>
+    <div class="hero-center">
+      <div class="logo-ring"><svg width="54" height="54" viewBox="0 0 80 80"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe599"/><stop offset="55%" stop-color="#f5c451"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs><path d="M16 56l7-28 17 13 17-13 7 28H16z" fill="url(#g1)"/><circle cx="40" cy="18" r="5" fill="#22d3ee"/></svg></div>
+      <h1 class="title" data-i18n="heroTitle">Gold Pay 合作伙伴</h1><p class="subtitle" data-i18n="heroSub">选择市场区域，点击或左滑进入下一窗口。</p>
+      <div class="country-box"><span id="flagBadge" style="display:flex;align-items:center;"></span><select id="countrySelect" onchange="onCountryChange()"><option value="BD">Bangladesh (BDT)</option><option value="NP">Nepal (NPR)</option></select></div>
+    </div>
+    <div class="nav-footer"><button class="btn-primary" onclick="goStep(1)" data-i18n="nextWindow">查看自动流程 →</button><div class="swipe-hint" data-i18n="swipeHint1">向左滑动也可切换窗口</div></div>
+  </section>
+
+  <section class="step-window" data-step="1">
+    <div><div class="topbar"><div class="brand">Gold Pay</div><div class="right-controls"><div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div><div class="stepper" data-stepper></div></div></div>
+      <div style="margin-top:10px;"><span class="badge" data-i18n="flowBadge">● 自动交易流程演示</span><h2 class="title" style="font-size:22px;margin-top:7px;" data-i18n="flowTitle">自动循环，一步步运作</h2></div>
+      <div class="auto-card"><div class="connected-pill"><span class="pulse-dot"></span><span data-i18n="connected">CONNECTED</span></div><div class="auto-balance-wrap"><div class="auto-balance-label" data-i18n="balLabel">BALANCE</div><div class="auto-balance-val" id="autoBalance">20,000 BDT</div></div>
+        <div class="nodes-row"><div class="node-col"><div class="node-box active" id="nodeYou"><svg width="26" height="26" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#f5c451"/><text x="16" y="21" text-anchor="middle" font-size="16" font-weight="900" fill="#140d00">$</text></svg></div><span class="node-label">YOU</span></div><div class="connector"><div class="connector-fill" id="conn1"></div></div><div class="node-col"><div class="node-box" id="nodeGP"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M5 23l3-13 8 6 8-6 3 13H5z" fill="#22d3ee"/></svg></div><span class="node-label">GOLD PAY</span></div><div class="connector"><div class="connector-fill" id="conn2"></div></div><div class="node-col"><div class="node-box" id="nodeCust"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f3f7ff" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg></div><span class="node-label">CUSTOMER</span></div></div>
+        <div class="flow-phase-box"><div class="flow-phase-title" id="flowPhaseTitle"></div><div class="flow-phase-desc" id="flowPhaseDesc"></div></div><div class="flow-dots" id="flowDots"><span class="flow-dot active" onclick="setFlowPhase(0)"></span><span class="flow-dot" onclick="setFlowPhase(1)"></span><span class="flow-dot" onclick="setFlowPhase(2)"></span><span class="flow-dot" onclick="setFlowPhase(3)"></span><span class="flow-dot" onclick="setFlowPhase(4)"></span></div>
+      </div>
+    </div><div class="nav-footer"><button class="btn-primary" onclick="goStep(2)" data-i18n="toRoutes">选择支付通道 →</button></div>
+  </section>
+
+  <section class="step-window" data-step="2"><div><div class="topbar"><div class="brand">Gold Pay</div><div class="right-controls"><div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div><div class="stepper" data-stepper></div></div></div><div style="margin-top:12px;"><span class="badge" data-i18n="step2Badge">步骤 3 • 支付通道</span><h2 class="title" style="font-size:22px;margin-top:7px;" data-i18n="step2Title">选择支付通道</h2></div><div class="routes-grid" id="routesGrid"></div></div><div class="nav-footer"><button class="btn-primary" onclick="goStep(3)" data-i18n="toSim">前往收益模拟器 →</button></div></section>
+
+  <section class="step-window" data-step="3"><div><div class="topbar"><div class="brand">Gold Pay</div><div class="right-controls"><div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div><div class="stepper" data-stepper></div></div></div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span class="badge" data-i18n="step3Badge">步骤 4 • 佣金模拟</span><div class="currency-row"><button class="chip" id="curUSDT" onclick="setCurrency('USDT')">USDT</button><button class="chip active" id="curLOCAL" onclick="setCurrency('LOCAL')">BDT</button></div></div><div class="pills-row" id="simPills" style="margin:9px 0;"></div>
+    <div class="sim-card"><div><div class="field-head"><span data-i18n="depositLabel">保证金 (Deposit)</span><input type="number" id="depositInput" min="100" max="200000" step="500" value="20000" style="width:120px;" oninput="syncFromInput()" /></div><input type="range" id="depositRange" min="1000" max="200000" step="500" value="20000" oninput="syncFromRange()" /></div>
+      <div><div class="field-head"><span data-i18n="daysTitle">工作天数</span><strong id="daysLabel">30</strong></div><input type="range" id="daysRange" min="1" max="90" step="1" value="30" oninput="renderSim()" /></div><div><small style="color:var(--muted);" data-i18n="estEarn">预计总佣金收益</small><div class="big-earn" id="totalEarn">+0 BDT</div><div style="font-size:12px;color:var(--muted);" id="balanceLine"></div></div>
+      <div class="metrics"><div class="metric"><small data-i18n="capLabel">日额度</small><strong id="capVal">-</strong></div><div class="metric"><small data-i18n="rateLabel">佣金比例</small><strong id="rateVal">-</strong></div><div class="metric"><small data-i18n="settleLabel">结算时间</small><strong id="settleVal">-</strong></div></div>
+    </div></div><div class="nav-footer"><button class="btn-primary" onclick="goStep(4)" data-i18n="toJourney">查看申请后流程 →</button></div></section>
+
+  <section class="step-window" data-step="4"><div class="topbar"><div class="brand">Gold Pay</div><div class="right-controls"><div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div><div class="stepper" data-stepper></div></div></div>
+    <div class="hero-center"><span class="badge" data-i18n="journeyBadge">● PARTNERSHIP JOURNEY</span><h2 class="title" style="font-size:25px;" data-i18n="journeyTitle">申请后会发生什么</h2><div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-center"><div class="orbit-num" id="orbitNum">1</div><div class="orbit-title" id="orbitTitle">Talk to a manager</div><div class="orbit-desc" id="orbitDesc">A quick chat in Telegram about your method and terms.</div></div>
+      <button class="orbit-node pos-0 active" onclick="setJourneyStep(0)" aria-label="Step 1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="orbit-node pos-1" onclick="setJourneyStep(1)" aria-label="Step 2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></button>
+      <button class="orbit-node pos-2" onclick="setJourneyStep(2)" aria-label="Step 3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>
+      <button class="orbit-node pos-3" onclick="setJourneyStep(3)" aria-label="Step 4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+      <button class="orbit-node pos-4" onclick="setJourneyStep(4)" aria-label="Step 5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5"/></svg></button>
+    </div></div><div class="nav-footer"><button class="btn-primary" onclick="goStep(5)" data-i18n="toFinal">下一步 →</button><div class="swipe-hint" data-i18n="orbitHint">点击圆圈图标切换步骤</div></div></section>
+
+  <section class="step-window" data-step="5"><div class="topbar"><div class="brand">Gold Pay</div><div class="right-controls"><div class="lang-toggle"><button class="lang-btn active" data-lang="zh" onclick="setLang('zh')">中文</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button></div><div class="stepper" data-stepper></div></div></div>
+    <div class="hero-center"><div class="glow-circle-wrap"><div class="glow-outer"></div><div class="glow-inner"><svg width="44" height="44" viewBox="0 0 80 80"><path d="M16 56l7-28 17 13 17-13 7 28H16z" fill="#f5c451"/><circle cx="40" cy="18" r="5" fill="#22d3ee"/></svg></div></div>
+      <span class="badge" data-i18n="finalBadge">● YOUR NEXT STEP</span><h2 class="title" style="font-size:27px;" data-i18n="finalTitle">准备好通过 Gold Pay 盈利了吗？</h2><p class="subtitle" data-i18n="finalSub">联系 Telegram 专属经理，开启您的自动化收付通道。</p>
+      <a class="btn-tg" href="https://t.me/Chenxigdpay" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 15.32l-.38 5.36c.54 0 .77-.23 1.05-.5l2.52-2.41 5.23 3.83c.96.53 1.64.25 1.9-.88l3.44-16.12h.01c.3-1.4-.5-1.95-1.43-1.6L1.24 10.6c-1.36.53-1.34 1.29-.23 1.63l5.14 1.6 11.94-7.53c.56-.37 1.07-.16.65.21"/></svg><span data-i18n="tgBtn">前往 Telegram 申请 (@Chenxigdpay) →</span></a>
+      <div class="faq-card" id="faqCard" onclick="this.classList.toggle('open')"><div class="faq-head"><span data-i18n="faqTitle">Have questions?</span><span>›</span></div><div class="faq-sub" data-i18n="faqSub">Browse common questions before you continue.</div><div class="faq-body" data-i18n="faqBody">1. Minimum security deposit starts from 20,000 BDT.<br/>2. Supported routes: bKash Agent (4.5%), bKash Personal (2.5%), Nagad Agent (3.5%), Nagad Personal (1.5%), Rocket Agent (3%), Merchant (4%).<br/>3. All settlements are tracked automatically via Telegram (@Chenxigdpay).</div></div>
+    </div><div class="nav-footer"><button class="btn-primary" style="background:rgba(255,255,255,0.08);color:var(--text);box-shadow:none;" onclick="goStep(0)" data-i18n="backHome">返回首页窗口</button></div></section>
+
+  <script>
+    const I18N = {
+      zh: {
+        heroTitle:'Gold Pay 合作伙伴', heroSub:'选择市场区域，点击或左滑进入下一窗口。', nextWindow:'查看自动流程 →', swipeHint1:'向左滑动也可切换窗口', flowBadge:'● 自动交易流程演示', flowTitle:'自动循环，一步步运作', connected:'已连接', balLabel:'当前余额', toRoutes:'选择支付通道 →', step2Badge:'步骤 3 • 支付通道', step2Title:'选择支付通道', toSim:'前往收益模拟器 →', step3Badge:'步骤 4 • 佣金模拟', depositLabel:'保证金 (Deposit)', daysTitle:'工作天数', estEarn:'预计总佣金收益', capLabel:'日额度', rateLabel:'佣金比例', settleLabel:'结算时间', toJourney:'查看申请后流程 →', journeyBadge:'● 合作伙伴旅程', journeyTitle:'申请后会发生什么', toFinal:'下一步 →', orbitHint:'点击圆圈图标切换步骤', finalBadge:'● 您的下一步', finalTitle:'准备好通过 Gold Pay 盈利了吗？', finalSub:'联系 Telegram 专属经理，立即开启您的自动化收付通道。', tgBtn:'前往 Telegram 申请 (@Chenxigdpay) →', faqTitle:'还有疑问？', faqSub:'继续前可先查看常见问题。', faqBody:'1. 最低保证金 20,000 BDT 起。<br/>2. 支持通道：bKash Agent (4.5%)、bKash Personal (2.5%)、Nagad Agent (3.5%)、Nagad Personal (1.5%)、Rocket Agent (3%)、Merchant (4%)。<br/>3. 结算全程由 Telegram (@Chenxigdpay) 专属经理跟踪支持。', backHome:'返回首页窗口', daysUnit:'天', capShort:'额度', depositWord:'保证金', earnWord:'收益',
+        phases:[
+          {title:'1. 存入保证金',desc:'您先存入 20,000 BDT 作为自动循环保证金。',bal:20000,c1:100,c2:0,active:'you'},
+          {title:'2. 客户发起订单',desc:'客户下单 5,000 BDT，Gold Pay 自动匹配您的通道。',bal:20000,c1:100,c2:50,active:'cust'},
+          {title:'3. 系统自动锁定与路由',desc:'Gold Pay 锁定 5,000 BDT 并推送打款指令。',bal:15000,c1:100,c2:100,active:'gp'},
+          {title:'4. 向客户打款',desc:'您通过 bKash/Nagad 完成 5,000 BDT 打款。',bal:15000,c1:100,c2:100,active:'cust'},
+          {title:'5. 自动回款 + 佣金',desc:'订单完成！本金退回并自动计入 +225 BDT 佣金。',bal:20225,c1:100,c2:100,active:'you'}
+        ],
+        journey:[
+          {title:'联系专属经理',desc:'在 Telegram (@Chenxigdpay) 上快速沟通您的支付通道与佣金条款。'},
+          {title:'提交通道资料',desc:'确认您选择的 bKash / Nagad / Rocket 或 Merchant 账户。'},
+          {title:'锁定保证金',desc:'安全锁定保证金并启用系统自动派单保护。'},
+          {title:'正式上线接单',desc:'实时接收客户订单并完成自动化流转。'},
+          {title:'自动结算佣金',desc:'每笔订单完成后佣金即时计入您的账户余额。'}
+        ]
+      },
+      en: {
+        heroTitle:'Gold Pay Partner', heroSub:'Select your market, then tap or swipe left to enter the next window.', nextWindow:'See Auto Flow →', swipeHint1:'Swipe left to advance to the next window', flowBadge:'● HOW AUTO PROCESSING WORKS', flowTitle:'Auto rolling, step by step', connected:'CONNECTED', balLabel:'BALANCE', toRoutes:'Select Payment Route →', step2Badge:'Step 3 • Payment Routes', step2Title:'Select a Route', toSim:'Open Earnings Simulator →', step3Badge:'Step 4 • Commission Simulator', depositLabel:'Security Deposit', daysTitle:'Working Days', estEarn:'Estimated Commission Earnings', capLabel:'Daily Cap', rateLabel:'Commission', settleLabel:'Settlement', toJourney:'See What Happens Next →', journeyBadge:'● PARTNERSHIP JOURNEY', journeyTitle:'What happens after you apply', toFinal:'Continue →', orbitHint:'Tap icons around the circle to preview each step', finalBadge:'● YOUR NEXT STEP', finalTitle:'Ready to start earning with Gold Pay?', finalSub:'Connect with your Telegram manager and launch your automated payout route.', tgBtn:'Continue on Telegram (@Chenxigdpay) →', faqTitle:'Have questions?', faqSub:'Browse common questions before you continue.', faqBody:'1. Minimum security deposit starts from 20,000 BDT.<br/>2. Supported routes: bKash Agent (4.5%), bKash Personal (2.5%), Nagad Agent (3.5%), Nagad Personal (1.5%), Rocket Agent (3%), Merchant (4%).<br/>3. All settlements are tracked with dedicated Telegram manager support (@Chenxigdpay).', backHome:'Back to First Window', daysUnit:'days', capShort:'Cap', depositWord:'Deposit', earnWord:'Earnings',
+        phases:[
+          {title:'1. Top up your deposit',desc:'You deposit 20,000 BDT security balance to start rolling.',bal:20000,c1:100,c2:0,active:'you'},
+          {title:'2. Customer places order',desc:'A customer orders 5,000 BDT via Gold Pay checkout.',bal:20000,c1:100,c2:50,active:'cust'},
+          {title:'3. Auto lock & route',desc:'Gold Pay locks 5,000 BDT and routes the payout task to you.',bal:15000,c1:100,c2:100,active:'gp'},
+          {title:'4. Payout sent to customer',desc:'You send 5,000 BDT to the customer via bKash/Nagad.',bal:15000,c1:100,c2:100,active:'cust'},
+          {title:'5. Auto settled + commission',desc:'Balance restores with +225 BDT commission, ready for the next order.',bal:20225,c1:100,c2:100,active:'you'}
+        ],
+        journey:[
+          {title:'Talk to a manager',desc:'A quick chat in Telegram (@Chenxigdpay) about your method and terms.'},
+          {title:'Submit route details',desc:'Confirm your bKash, Nagad, Rocket or Merchant account.'},
+          {title:'Verify & lock deposit',desc:'Your security deposit is protected and enabled for routing.'},
+          {title:'Start receiving orders',desc:'Automated order matching sends verified payouts your way.'},
+          {title:'Earn commissions',desc:'Commission is credited automatically on every completed order.'}
+        ]
+      }
+    };
+    const ROUTES = [
+      {id:'bkash_agent',name:'bKash Agent',rate:4.5,cap:1.2,settle:{zh:'5–15 分钟',en:'5–15 min'}},
+      {id:'bkash_personal',name:'bKash Personal',rate:2.5,cap:0.8,settle:{zh:'15–30 分钟',en:'15–30 min'}},
+      {id:'nagad_agent',name:'Nagad Agent',rate:3.5,cap:1.1,settle:{zh:'5–20 分钟',en:'5–20 min'}},
+      {id:'nagad_personal',name:'Nagad Personal',rate:1.5,cap:0.75,settle:{zh:'30 分钟',en:'30 min'}},
+      {id:'rocket_agent',name:'Rocket Agent',rate:3.0,cap:1.0,settle:{zh:'20–45 分钟',en:'20–45 min'}},
+      {id:'merchant',name:'Merchant',rate:4.0,cap:1.5,settle:{zh:'24 小时',en:'24 hrs'}}
+    ];
+    const FX = {BD:{code:'BDT',rate:120},NP:{code:'NPR',rate:134}};
+    let state = {lang:'zh',step:0,country:'BD',currency:'LOCAL',routeId:'bkash_agent',deposit:20000,days:30,flowPhase:0,journeyStep:0};
+    function t(key){return I18N[state.lang][key];}
+    function renderSteppers(){
+      document.querySelectorAll('[data-stepper]').forEach(container=>{
+        container.innerHTML=[0,1,2,3,4,5].map(i=>`<button class="step-pill ${i===state.step?'active':''}" onclick="goStep(${i})">${i+1}</button>`).join('');
+      });
+    }
+    function setFlowPhase(idx){
+      state.flowPhase=idx%5; const p=I18N[state.lang].phases[state.flowPhase]; const code=FX[state.country].code;
+      document.getElementById('autoBalance').textContent=`${p.bal.toLocaleString()} ${code}`;
+      document.getElementById('flowPhaseTitle').textContent=p.title; document.getElementById('flowPhaseDesc').textContent=p.desc;
+      document.getElementById('conn1').style.width=`${p.c1}%`; document.getElementById('conn2').style.width=`${p.c2}%`;
+      document.getElementById('nodeYou').className='node-box'+(p.active==='you'?' active':'');
+      document.getElementById('nodeGP').className='node-box'+(p.active==='gp'?' active-cyan':'');
+      document.getElementById('nodeCust').className='node-box'+(p.active==='cust'?' active-green':'');
+      document.querySelectorAll('.flow-dot').forEach((d,i)=>d.classList.toggle('active',i===state.flowPhase));
+    }
+    function setJourneyStep(idx){
+      state.journeyStep=idx%5; const j=I18N[state.lang].journey[state.journeyStep];
+      document.getElementById('orbitNum').textContent=state.journeyStep+1; document.getElementById('orbitTitle').textContent=j.title; document.getElementById('orbitDesc').textContent=j.desc;
+      document.querySelectorAll('.orbit-node').forEach((n,i)=>n.classList.toggle('active',i===state.journeyStep));
+    }
+    function setLang(lang){
+      state.lang=lang; document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+      document.querySelectorAll('.lang-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.lang===lang));
+      document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(I18N[lang][key])el.innerHTML=I18N[lang][key];});
+      setFlowPhase(state.flowPhase);setJourneyStep(state.journeyStep);renderRoutes();renderSim();
+    }
+    function flagSVG(country){
+      if(country==='NP')return `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#0d172a" stroke="#22d3ee" stroke-width="1.5"/><path d="M10 6l12 8-8 0 9 9H10V6z" fill="#dc143c" stroke="#003893" stroke-width="1.5"/></svg>`;
+      return `<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#006a4e"/><circle cx="14.5" cy="16" r="6" fill="#f42a41"/></svg>`;
+    }
+    function onCountryChange(){
+      state.country=document.getElementById('countrySelect').value;document.getElementById('flagBadge').innerHTML=flagSVG(state.country);
+      document.getElementById('curLOCAL').textContent=FX[state.country].code;setFlowPhase(state.flowPhase);renderSim();
+    }
+    function goStep(index){
+      state.step=Math.max(0,Math.min(5,index));
+      document.querySelectorAll('.step-window').forEach((el,i)=>el.classList.toggle('is-active',i===state.step));
+      renderSteppers();if(state.step===3)renderSim();
+    }
+    function selectRoute(id){state.routeId=id;renderRoutes();renderSim();}
+    function renderRoutes(){
+      document.getElementById('routesGrid').innerHTML=ROUTES.map(r=>`<button class="route-card ${r.id===state.routeId?'selected':''}" onclick="selectRoute('${r.id}')"><div class="route-top"><span class="route-name">${r.name}</span><span class="route-rate">${r.rate}%</span></div><div class="route-meta">${t('capShort')}: ${r.cap}x • ${r.settle[state.lang]}</div></button>`).join('');
+      document.getElementById('simPills').innerHTML=ROUTES.map(r=>`<button class="chip ${r.id===state.routeId?'active':''}" onclick="selectRoute('${r.id}')">${r.name} (${r.rate}%)</button>`).join('');
+    }
+    function setCurrency(cur){
+      state.currency=cur;document.getElementById('curUSDT').classList.toggle('active',cur==='USDT');document.getElementById('curLOCAL').classList.toggle('active',cur==='LOCAL');renderSim();
+    }
+    function syncFromInput(){state.deposit=Math.max(100,Number(document.getElementById('depositInput').value||100));document.getElementById('depositRange').value=Math.min(200000,state.deposit);renderSim();}
+    function syncFromRange(){state.deposit=Number(document.getElementById('depositRange').value);document.getElementById('depositInput').value=state.deposit;renderSim();}
+    function getRoute(){return ROUTES.find(r=>r.id===state.routeId)||ROUTES[0];}
+    function formatMoney(localAmount){
+      const fx=FX[state.country];
+      return state.currency==='LOCAL'?`${Math.round(localAmount).toLocaleString()} ${fx.code}`:`${(localAmount/fx.rate).toLocaleString(undefined,{maximumFractionDigits:2})} USDT`;
+    }
+    function renderSim(){
+      const r=getRoute();state.days=Number(document.getElementById('daysRange').value);
+      document.getElementById('daysLabel').textContent=`${state.days} ${t('daysUnit')}`;
+      const totalEarn=(state.deposit*r.cap)*(r.rate/100)*0.1*state.days;
+      document.getElementById('totalEarn').textContent=`+${formatMoney(totalEarn)}`;
+      document.getElementById('balanceLine').textContent=`${t('depositWord')} ${formatMoney(state.deposit)} + ${t('earnWord')} ${formatMoney(totalEarn)} = ${formatMoney(state.deposit+totalEarn)}`;
+      document.getElementById('capVal').textContent=`${r.cap}x`;document.getElementById('rateVal').textContent=`${r.rate}%`;document.getElementById('settleVal').textContent=r.settle[state.lang];
+    }
+    let touchStartX=0;
+    document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
+    document.addEventListener('touchend',e=>{
+      if(e.target.tagName==='INPUT')return;const diff=e.changedTouches[0].screenX-touchStartX;
+      if(diff < -60)goStep(state.step+1);if(diff > 60)goStep(state.step-1);
+    },{passive:true});
+    setInterval(()=>{if(state.step===1)setFlowPhase(state.flowPhase+1);},2800);
+    setInterval(()=>{if(state.step===4)setJourneyStep(state.journeyStep+1);},3200);
+    onCountryChange();renderSteppers();setLang('zh');
+  </script>
+</body>
+</html>
